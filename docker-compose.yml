@@ -1,0 +1,32 @@
+services:
+  api:
+    build: ./api
+    container_name: site-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - sites_data:/sites
+      - nginx_conf:/etc/nginx/conf.d
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - BASE_DOMAIN=deeplumen.me
+      - NGINX_CONTAINER_NAME=site-nginx
+      - SITES_DIR=/sites
+      - NGINX_CONF_DIR=/etc/nginx/conf.d
+    depends_on:
+      - nginx
+    restart: unless-stopped
+
+  nginx:
+    build: ./nginx
+    container_name: site-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - sites_data:/sites:ro
+      - nginx_conf:/etc/nginx/conf.d
+    restart: unless-stopped
+
+volumes:
+  sites_data:
+  nginx_conf:
